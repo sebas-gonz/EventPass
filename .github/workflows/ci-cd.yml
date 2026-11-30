@@ -87,7 +87,7 @@ jobs:
         run: |
           ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
           LAB_ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/LabRole"
-          JAR_PATH="./lambda-dist/event_pass_ticket_lambda-1.0-SNAPSHOT.jar
+          JAR_PATH="./lambda-dist/event_pass_ticket_lambda-1.0-SNAPSHOT.jar"
 
           if aws lambda get-function --function-name "$LAMBDA_FUNCTION_NAME" >/dev/null 2>&1; then
             echo "Actualizando Lambda existente..."
