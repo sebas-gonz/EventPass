@@ -23,6 +23,8 @@ spring:
 server:
   port: 8083
 
+
+
 secret:
   token:
     key: EventPass2026_Clave_super_secreta_para_firmar_el_jwt_987654321

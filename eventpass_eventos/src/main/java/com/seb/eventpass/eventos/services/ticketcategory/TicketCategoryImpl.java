@@ -72,9 +72,6 @@ public class TicketCategoryImpl implements TicketCategoryService {
                                 System.out.println(ticketCategory.getEventId());
                                 return eventRepository.discountEventCapacity(ticketCategory.getEventId(), capacity)
                                         .flatMap(eventRowsAffected -> {
-                                            if (eventRowsAffected <= 0){
-                                                return Mono.error(new ResponseStatusException(HttpStatus.CONFLICT,"Event capacity exceded"));
-                                            }
                                             ticketCategory.setTicketCapacity(ticketCategory.getTicketCapacity() - capacity);
                                             return Mono.just(ticketCategory);
                                         })

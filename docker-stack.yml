@@ -1,0 +1,163 @@
+version: "3.8"
+
+services:
+  postgres-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PWD:-root}
+      POSTGRES_DB: eventpass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - eventpass_net
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+
+  api-gateway:
+    image: ${DOCKER_USER}/eventpass-apigateway:latest
+    ports:
+      - "8085:8085"
+    environment:
+      MS_USERS_URL: http://users-service:8084
+      MS_EVENTS_URL: http://events-service:8080
+      MS_ORDERS_URL: http://orders-service:8081
+      MS_PAYMENT_URL: http://payments-service:8082
+      MS_TICKET_URL: http://tickets-service:8083
+    networks:
+      - eventpass_net
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 450M
+
+  users-service:
+    image: ${DOCKER_USER}/eventpass-users:latest
+    environment:
+      DB_URL: postgresql://postgres-db:5432/eventpass?currentSchema=users
+      DB_USER: postgres
+      DB_PWD: ${DB_PWD:-root}
+      SECRET_TOKEN_KEY: ${SECRET_TOKEN_KEY:-EventPass2026_Clave_super_secreta_para_firmar_el_jwt_987654321}
+    networks:
+      - eventpass_net
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 512M
+
+  events-service:
+    image: ${DOCKER_USER}/eventpass-eventos:latest
+    environment:
+      DB_URL: postgresql://postgres-db:5432/eventpass?currentSchema=events
+      DB_USER: postgres
+      DB_PWD: ${DB_PWD:-root}
+    networks:
+      - eventpass_net
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 512M
+
+  orders-service:
+    image: ${DOCKER_USER}/eventpass-orders:latest
+    environment:
+      DB_URL: postgresql://postgres-db:5432/eventpass?currentSchema=orders
+      DB_USER: postgres
+      DB_PWD: ${DB_PWD:-root}
+      MS_EVENTS_URL: http://events-service:8080
+      MS_TICKETS_URL: http://tickets-service:8083
+      MICROSERVICES_EVENTS_URL: http://events-service:8080
+      MICROSERVICES_TICKETS_URL: http://tickets-service:8083
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      SQS_TICKETS_QUEUE_URL: ${SQS_TICKETS_QUEUE_URL}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN}
+    networks:
+      - eventpass_net
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 512M
+
+  payments-service:
+    image: ${DOCKER_USER}/eventpass-payment:latest
+    environment:
+      DB_URL: postgresql://postgres-db:5432/eventpass?currentSchema=payment
+      DB_USER: postgres
+      DB_PWD: ${DB_PWD:-root}
+      MS_ORDERS_URL: http://orders-service:8081
+      MICROSERVICES_ORDERS_URL: http://orders-service:8081
+    networks:
+      - eventpass_net
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 512M
+
+  tickets-service:
+    image: ${DOCKER_USER}/eventpass-ticket:latest
+    ports:
+      - "8083:8083"
+    environment:
+      DB_URL: postgresql://postgres-db:5432/eventpass?currentSchema=tickets
+      DB_USER: postgres
+      DB_PWD: ${DB_PWD:-root}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-eventpass-internal-secret-2026}
+    networks:
+      - eventpass_net
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 512M
+
+networks:
+  eventpass_net:
+    driver: overlay
+    attachable: true
+
+volumes:
+  pgdata:
