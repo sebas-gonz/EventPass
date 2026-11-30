@@ -86,14 +86,26 @@ public class TicketCategoryImpl implements TicketCategoryService {
     }
 
     @Override
+    @Transactional
     public Mono<TicketCategoryDTO> updateTicketCategory(UUID uuid, UpdateTicketCategoryDTO updateTicketCategoryDTO) {
         return ticketCategoryRepository.findByUuid(uuid)
                 .switchIfEmpty(Mono.error(new NoSuchElementException("Not Ticket Category found with id:" + uuid)))
                 .flatMap(ticketFound -> {
+                    int capacityDiff = updateTicketCategoryDTO.capacity() - ticketFound.getTicketCapacity();
+
                     ticketFound.setCategoryName(TicketsCategories.valueOf(updateTicketCategoryDTO.categoryName()));
                     ticketFound.setPrice(updateTicketCategoryDTO.price());
                     ticketFound.setTicketCapacity(updateTicketCategoryDTO.capacity());
-                    return ticketCategoryRepository.save(ticketFound).map(this::entityToDTO);
+
+                    return eventRepository.findById(ticketFound.getEventId())
+                            .switchIfEmpty(Mono.error(new NoSuchElementException("No Event found with id: " + ticketFound.getEventId())))
+                            .flatMap(eventFound -> {
+                                eventFound.setTotalEventCapacity(eventFound.getTotalEventCapacity() + capacityDiff);
+
+                                return ticketCategoryRepository.save(ticketFound)
+                                        .flatMap(savedTicket -> eventRepository.save(eventFound)
+                                                .thenReturn(entityToDTO(savedTicket)));
+                            });
                 });
     }
 

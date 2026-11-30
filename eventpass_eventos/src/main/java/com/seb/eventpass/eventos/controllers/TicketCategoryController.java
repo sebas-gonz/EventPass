@@ -48,7 +48,7 @@ public class TicketCategoryController {
     }
 
     @PutMapping("/{ticketuuid}")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.OK)
     @PreAuthorize("hasRole('ADMIN')")
     public Mono<TicketCategoryDTO> updateTicketCategory(@PathVariable UUID ticketuuid, @RequestBody Mono<UpdateTicketCategoryDTO>  updateTicketCategoryDTO) {
         return updateTicketCategoryDTO.flatMap(updateTicketCategory -> ticketCategoryService.updateTicketCategory(ticketuuid, updateTicketCategory));
