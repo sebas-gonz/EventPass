@@ -22,7 +22,7 @@ public class SqsTicketPublisher {
     public Mono<Void> publishTicketCreation(TicketCreationEventDTO event) {
         return Mono.fromCallable(() -> objectMapper.writeValueAsString(event))
                 .onErrorMap(JsonProcessingException.class, ex ->
-                        new IllegalStateException("Error serializando evento SQS de tickets", ex))
+                        new IllegalStateException("Error serializando evento", ex))
                 .flatMap(payload -> {
                     SendMessageRequest request = SendMessageRequest.builder()
                             .queueUrl(queueUrl)

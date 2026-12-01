@@ -23,8 +23,8 @@ spring:
                 ${MS_ORDERS_URL:http://localhost:8081}
               predicates:
                 - Path=/api/orders/**
-            - id: payments-service
 
+            - id: payments-service
               uri:
                 ${MS_PAYMENT_URL:http://localhost:8082}
               predicates:

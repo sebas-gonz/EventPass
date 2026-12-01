@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -47,4 +48,11 @@ public class EventController {
         return eventService.deleteEvent(uuid);
     }
 
+    @GetMapping("/version")
+    public Mono<Map<String, String>> getVersion() {
+        return Mono.just(Map.of(
+                "service", "eventpass-eventos",
+                "version", "0.0.1",
+        ));
+    }
 }

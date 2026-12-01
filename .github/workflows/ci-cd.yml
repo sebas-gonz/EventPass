@@ -80,7 +80,7 @@ jobs:
           echo "queue_arn=$QUEUE_ARN" >> "$GITHUB_OUTPUT"
           echo "SQS lista: $QUEUE_URL"
 
-      - name: Actualizar funcion lambda y el SQS Triger
+      - name: Actualizar funcion lambda y el SQS Trigger
         env:
           QUEUE_ARN: ${{ steps.sqs.outputs.queue_arn }}
           TICKET_SERVICE_URL: http://${{ secrets.EC2_MANAGER_HOST }}:8083
