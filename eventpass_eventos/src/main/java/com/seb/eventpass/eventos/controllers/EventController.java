@@ -52,7 +52,7 @@ public class EventController {
     public Mono<Map<String, String>> getVersion() {
         return Mono.just(Map.of(
                 "service", "eventpass-eventos",
-                "version", "0.0.2"
+                "version", "0.0.3"
         ));
     }
 }
