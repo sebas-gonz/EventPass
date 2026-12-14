@@ -9,7 +9,7 @@ spring:
       username: ${DB_USER:postgres}
       password: ${DB_PWD:root}
       properties:
-        sslMode: requiere
+        sslMode: require
 
     flyway:
       enabled: true
