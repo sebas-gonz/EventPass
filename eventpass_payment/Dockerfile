@@ -3,7 +3,7 @@ WORKDIR /build
 
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
-RUN chmod +x mvnw
+RUN sed -i 's/\r$//' mvnw .mvn/wrapper/maven-wrapper.properties && chmod +x mvnw
 
 COPY src ./src
 RUN ./mvnw clean package -DskipTests -B
