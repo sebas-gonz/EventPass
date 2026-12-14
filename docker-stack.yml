@@ -31,6 +31,9 @@ services:
       DB_USER: postgres
       DB_PWD: ${DB_PWD}
       SECRET_TOKEN_KEY: ${SECRET_TOKEN_KEY:-EventPass2026_Clave_super_secreta_para_firmar_el_jwt_987654321}
+      SPRING_R2DBC_POOL_INITIAL_SIZE: "2"
+      SPRING_R2DBC_POOL_MAX_SIZE: "4"
+      SPRING_R2DBC_POOL_MAX_IDLE_TIME: "5m"
     networks:
       - eventpass_net
     deploy:
@@ -50,6 +53,9 @@ services:
       DB_URL: postgresql://${RDS_HOST}:5432/eventpass?currentSchema=events
       DB_USER: postgres
       DB_PWD: ${DB_PWD}
+      SPRING_R2DBC_POOL_INITIAL_SIZE: "2"
+      SPRING_R2DBC_POOL_MAX_SIZE: "4"
+      SPRING_R2DBC_POOL_MAX_IDLE_TIME: "5m"
     networks:
       - eventpass_net
     deploy:
@@ -78,6 +84,9 @@ services:
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
       AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN}
+      SPRING_R2DBC_POOL_INITIAL_SIZE: "2"
+      SPRING_R2DBC_POOL_MAX_SIZE: "4"
+      SPRING_R2DBC_POOL_MAX_IDLE_TIME: "5m"
     networks:
       - eventpass_net
     deploy:
@@ -99,6 +108,9 @@ services:
       DB_PWD: ${DB_PWD}
       MS_ORDERS_URL: http://orders-service:8081
       MICROSERVICES_ORDERS_URL: http://orders-service:8081
+      SPRING_R2DBC_POOL_INITIAL_SIZE: "2"
+      SPRING_R2DBC_POOL_MAX_SIZE: "4"
+      SPRING_R2DBC_POOL_MAX_IDLE_TIME: "5m"
     networks:
       - eventpass_net
     deploy:
@@ -121,6 +133,9 @@ services:
       DB_USER: postgres
       DB_PWD: ${DB_PWD}
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:-eventpass-internal-secret-2026}
+      SPRING_R2DBC_POOL_INITIAL_SIZE: "2"
+      SPRING_R2DBC_POOL_MAX_SIZE: "4"
+      SPRING_R2DBC_POOL_MAX_IDLE_TIME: "5m"
     networks:
       - eventpass_net
     deploy:

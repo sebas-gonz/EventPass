@@ -119,7 +119,7 @@ jobs:
             --query 'EventSourceMappings[0].UUID' --output text)
 
           if [ "$EXISTING_MAPPING" = "None" ] || [ -z "$EXISTING_MAPPING" ]; then
-            echo "Conectando trigger SQS con lambda..."
+            echo "Conectando SQS con lambda"
             aws lambda create-event-source-mapping \
               --function-name "$LAMBDA_FUNCTION_NAME" \
               --event-source-arn "$QUEUE_ARN" \
