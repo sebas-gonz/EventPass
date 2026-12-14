@@ -133,6 +133,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         service:
           - { dir: "eventpass_apigateway", image: "eventpass-apigateway" }
