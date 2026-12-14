@@ -8,10 +8,12 @@ spring:
       url: r2dbc:${DB_URL:postgresql://localhost:5432/tickets?currentSchema=ticket}
       username: ${DB_USER:postgres}
       password: ${DB_PWD:root}
+      properties:
+        sslMode: require
 
     flyway:
       enabled: true
-      url: jdbc:${DB_URL:postgresql://localhost:5432/tickets}
+      url: "jdbc:${DB_URL:postgresql://localhost:5432/tickets}&sslmode=require"
       user: ${DB_USER:postgres}
       password: ${DB_PWD:root}
       baseline-on-migrate: true
